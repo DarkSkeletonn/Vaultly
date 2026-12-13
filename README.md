@@ -247,32 +247,6 @@ Base URL: `http://localhost:3000`
 items   (id, title, source, type, content, path UNIQUE, folder_id, created_at)
 tags    (id, item_id, tag)
 folders (id, name UNIQUE, created_at)
-```
-
----
-
-## 🗺 Roadmap
-
-- [x] Node.js + Express backend with SQLite
-- [x] Folders, items and tags APIs
-- [x] Source detection + parsers (Instagram, Pinterest, Reddit, YouTube)
-- [x] Link metadata fetching (real titles/descriptions)
-- [x] Claude auto-tagging
-- [x] Claude natural-language search (Hinglish supported)
-- [x] Android gallery indexing (photos, videos, PDFs)
-- [x] On-device OCR for screenshots and photos
-- [x] AI search screen connected to the backend
-- [ ] Connect the share-sheet event to `/items/share` in the app UI
-- [ ] Settings screen
-- [ ] Semantic search with embeddings (sqlite-vec or pgvector)
-- [ ] Supabase cloud sync + Google sign-in
-- [ ] Collab boards (shared vaults)
-- [ ] Vibe Mode and auto mood boards
-- [ ] Weekly digest notification
-- [ ] Deploy backend (Railway)
-- [ ] iOS support
-- [ ] Play Store launch
-
 ---
 
 ## 🔒 Notes
