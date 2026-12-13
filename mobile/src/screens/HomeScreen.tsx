@@ -1,3 +1,4 @@
+import { API_URL } from "../config";
 import React, { useEffect, useState } from "react";
 import { Image } from "react-native";
 import {
@@ -82,7 +83,7 @@ export default function HomeScreen({ navigation }: any) {
           );
 
         await fetch(
-          "http://10.0.2.2:3000/items/index",
+          API_URL + "/items/index",
           {
             method: "POST",
             headers: {
@@ -116,7 +117,7 @@ export default function HomeScreen({ navigation }: any) {
       for (const video of videos) {
 
         await fetch(
-          "http://10.0.2.2:3000/items/index",
+          API_URL + "/items/index",
           {
             method: "POST",
             headers: {
@@ -161,7 +162,7 @@ export default function HomeScreen({ navigation }: any) {
   };
   const refreshFolderStats = () => {
 
-    fetch("http://10.0.2.2:3000/folders/stats")
+    fetch(API_URL + "/folders/stats")
       .then(response => response.json())
       .then(data => {
         setFolderStats(data);
@@ -188,7 +189,7 @@ export default function HomeScreen({ navigation }: any) {
 
   useEffect(() => {
 
-    fetch("http://10.0.2.2:3000/folders")
+    fetch(API_URL + "/folders")
       .then(response => response.json())
       .then(data => {
         setFolders(data);

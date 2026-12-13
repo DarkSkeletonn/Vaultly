@@ -1,3 +1,4 @@
+import { API_URL } from "../config";
 import React, { useEffect, useState } from "react";
 import {
   View,
@@ -21,7 +22,7 @@ export default function FolderScreen({
   useEffect(() => {
 
     fetch(
-      `http://10.0.2.2:3000/folders/${folderId}/items`
+      `${API_URL}/folders/${folderId}/items`
     )
       .then(res => res.json())
       .then(data => setItems(data))

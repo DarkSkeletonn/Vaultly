@@ -1,3 +1,4 @@
+import { API_URL } from "../config";
 import React, { useEffect, useState } from "react";
 
 import {
@@ -18,7 +19,7 @@ export default function SearchScreen() {
     useEffect(() => {
 
         fetch(
-            `http://10.0.2.2:3000/items/search?q=${query}`
+            `${API_URL}/items/search?q=${query}`
         )
             .then(res => res.json())
             .then(data => setItems(data))

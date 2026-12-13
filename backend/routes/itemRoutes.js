@@ -23,6 +23,27 @@ const {
   parseShare
 } = require("../services/shareParser");
 
+const {
+  generateAITags,
+  expandQuery
+} = require("../services/aiService");
+
+const {
+  fetchMetadata
+} = require("../services/metadataService");
+
+const {
+  createTag
+} = require("../database/tagRepository");
+
+const GENERIC_TITLES = [
+  "Shared Content",
+  "Pinterest Pin",
+  "Reddit Post",
+  "YouTube Video",
+  "Instagram Reel"
+];
+
 router.post("/", (req, res) => {
 
   const {
@@ -67,6 +88,36 @@ router.get("/search", (req, res) => {
 
 });
 
+// AI natural-language search (Hinglish supported)
+router.get("/ai-search", async (req, res) => {
+
+  const q = (req.query.q || "").trim();
+
+  if (!q) {
+    return res.json({ keywords: [], results: [] });
+  }
+
+  const keywords =
+    await expandQuery(q);
+
+  const merged = new Map();
+
+  const words =
+    q.split(/\s+/).filter(w => w.length > 2);
+
+  for (const term of [q, ...keywords, ...words]) {
+    for (const item of searchItems(term)) {
+      merged.set(item.id, item);
+    }
+  }
+
+  res.json({
+    keywords,
+    results: [...merged.values()]
+  });
+
+});
+
 router.delete("/:id", (req, res) => {
 
   const id = req.params.id;
@@ -103,7 +154,7 @@ router.put("/:id", (req, res) => {
 
 });
 
-router.post("/share", (req, res) => {
+router.post("/share", async (req, res) => {
 
   const { sharedText } = req.body;
 
@@ -122,11 +173,19 @@ router.post("/share", (req, res) => {
       sharedText
     );
 
-  const title =
+  let title =
     parsed.title;
 
   const url =
     parsed.content;
+
+  // URL se real title/description nikalo (AI tagging ke liye)
+  const meta =
+    await fetchMetadata(url);
+
+  if (meta.title && GENERIC_TITLES.includes(title)) {
+    title = meta.title;
+  }
 
   const type =
     parsed.type;
@@ -151,6 +210,11 @@ router.post("/share", (req, res) => {
     null,
     folderId
   );
+
+  // Background mein Claude se auto-tags (response block nahi hota)
+  generateAITags(title, url, source, meta.description)
+    .then(tags => tags.forEach(tag => createTag(id, tag)))
+    .catch(err => console.error(err));
 
   res.status(201).json({
     id,

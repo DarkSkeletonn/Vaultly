@@ -302,10 +302,11 @@ GET /api/collections?user_id=xxx
 - [x] UI Design + Prototype
 - [x] Share Sheet Integration (Android)
 - [x] Local SQLite Storage
-- [ ] Backend API (Node.js + Railway)
+- [x] Backend API (Node.js, local) — Railway deploy pending
 - [ ] Supabase + pgvector setup
-- [ ] Claude AI Natural Language Search
-- [ ] Vibe Mode + Auto-tagging
+- [x] Claude AI Natural Language Search (SQLite + Claude keyword expansion)
+- [x] Auto-tagging (Claude)
+- [ ] Vibe Mode
 - [ ] Collab Boards (shared vaults)
 - [ ] Auto Mood Board Generator
 - [ ] iOS Support
@@ -335,3 +336,18 @@ MIT © [Juli](https://github.com/DarkSkeletonn) · IIT Mandi · 2026
 Made with ♥ at IIT Mandi<br>
 <sub>⭐ Star this repo if Vaultly helps you!</sub>
 </div>
+
+---
+
+## 🤖 AI Features (implemented)
+
+- **Auto-tagging:** `POST /items/share` saves the item, fetches real title/description from the link (YouTube oEmbed, Reddit JSON, Open Graph), then Claude generates tags in the background (`backend/services/aiService.js`).
+- **Natural-language search:** `GET /items/ai-search?q=red dress wali insta post` — Claude expands Hinglish/English queries into keywords, then searches titles, content, sources and tags.
+- **Mobile:** the AI tab (`mobile/src/screens/AIScreen.tsx`) calls this endpoint.
+- Works without an API key too (falls back to simple keyword tags/search).
+
+```bash
+cd backend
+cp .env.example .env     # add ANTHROPIC_API_KEY
+npm install && npm run dev
+```

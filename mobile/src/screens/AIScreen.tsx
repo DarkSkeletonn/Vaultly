@@ -1,5 +1,6 @@
 import LinearGradient from "react-native-linear-gradient";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { API_URL } from "../config";
 import {
     View,
     Text,
@@ -8,11 +9,40 @@ import {
     Animated,
     TouchableOpacity,
     Pressable,
+    FlatList,
+    ActivityIndicator,
 } from "react-native";
 
 export default function AIScreen() {
     const scaleAnim = useRef(new Animated.Value(1)).current;
     const glowAnim = useRef(new Animated.Value(0.3)).current;
+
+    const [query, setQuery] = useState("");
+    const [results, setResults] = useState<any[]>([]);
+    const [loading, setLoading] = useState(false);
+    const [searched, setSearched] = useState(false);
+
+    const runSearch = async (text: string) => {
+        const q = text.trim();
+        if (!q) return;
+
+        setQuery(q);
+        setSearched(true);
+        setLoading(true);
+
+        try {
+            const res = await fetch(
+                `${API_URL}/items/ai-search?q=${encodeURIComponent(q)}`
+            );
+            const data = await res.json();
+            setResults(data.results || []);
+        } catch (err) {
+            console.log(err);
+            setResults([]);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
         Animated.loop(
@@ -66,6 +96,7 @@ export default function AIScreen() {
                 style={[
                     styles.orbContainer,
                     { transform: [{ scale: scaleAnim }] },
+                    searched && { display: "none" },
                 ]}
             >
 
@@ -92,13 +123,39 @@ export default function AIScreen() {
             </Animated.View>
 
             {/* Question text */}
-            <Text style={styles.question}>
+            <Text style={[styles.question, searched && { display: "none" }]}>
                 Ask me anything about{"\n"}
                 your <Text style={{ color: "#8B5CF6" }}>memories</Text>.
             </Text>
 
+            {/* AI Results */}
+            {searched && (
+                <View style={styles.examplesSection}>
+                    <Text style={styles.examplesLabel}>
+                        {loading ? "Searching..." : `${results.length} results`}
+                    </Text>
+
+                    {loading && <ActivityIndicator color="#8B5CF6" />}
+
+                    <FlatList
+                        data={results}
+                        keyExtractor={(item) => String(item.id)}
+                        renderItem={({ item }) => (
+                            <View style={styles.exampleCard}>
+                                <View style={{ flex: 1 }}>
+                                    <Text style={styles.exampleText}>{item.title}</Text>
+                                    <Text style={{ color: "#6B7280", fontSize: 11, marginTop: 2 }}>
+                                        {item.source} • {item.type}
+                                    </Text>
+                                </View>
+                            </View>
+                        )}
+                    />
+                </View>
+            )}
+
             {/* Examples Section */}
-            <View style={styles.examplesSection}>
+            <View style={[styles.examplesSection, searched && { display: "none" }]}>
                 <Text style={styles.examplesLabel}>Examples</Text>
 
                 {[
@@ -108,6 +165,7 @@ export default function AIScreen() {
                 ].map((text, index) => (
                     <Pressable
                         key={index}
+                        onPress={() => runSearch(text.replace(/["\n]/g, " "))}
                         style={({ pressed }) => [
                             styles.exampleCard,
                             pressed && styles.exampleCardPressed,
@@ -125,8 +183,15 @@ export default function AIScreen() {
                     placeholder="Ask anything..."
                     placeholderTextColor="#4A5568"
                     style={styles.input}
+                    value={query}
+                    onChangeText={setQuery}
+                    onSubmitEditing={() => runSearch(query)}
+                    returnKeyType="search"
                 />
-                <TouchableOpacity style={styles.sendButton}>
+                <TouchableOpacity
+                    style={styles.sendButton}
+                    onPress={() => runSearch(query)}
+                >
                     <Text style={styles.sendIcon}>↑</Text>
                 </TouchableOpacity>
             </View>
