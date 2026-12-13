@@ -243,7 +243,6 @@ Base URL: `http://localhost:3000`
 
 ### Database schema
 
-```sql
 items   (id, title, source, type, content, path UNIQUE, folder_id, created_at)
 tags    (id, item_id, tag)
 folders (id, name UNIQUE, created_at)
