@@ -42,9 +42,8 @@ class ShareModule(
         promise: Promise
     ) {
 
-        promise.resolve(
-            MainActivity.sharedText
-        )
+        promise.resolve(MainActivity.sharedText)
+        MainActivity.sharedText = null
 
     }
     @ReactMethod
